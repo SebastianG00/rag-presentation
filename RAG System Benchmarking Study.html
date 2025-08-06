@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<!-- saved from url=(0068)file:///Users/sebastiang00/Downloads/rag_benchmark_presentation.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG System Benchmarking Study</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            padding: 60px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .slide h2 {
+            font-size: 2.8em;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            color: #ffffff;
+        }
+
+        .slide h3 {
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            color: #e0e0e0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .slide p, .slide li {
+            font-size: 1.3em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .slide ul {
+            text-align: left;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .slide li {
+            margin-bottom: 12px;
+            padding-left: 10px;
+            position: relative;
+        }
+
+        .slide li:before {
+            content: '→';
+            position: absolute;
+            left: -20px;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .result-card h4 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .result-card .metric {
+            font-size: 2em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.1em;
+            backdrop-filter: blur(10px);
+        }
+
+        .error-highlight {
+            background: rgba(255,0,0,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ff4444;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .success-highlight {
+            background: rgba(0,255,0,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #44ff44;
+            margin: 20px 0;
+        }
+
+        .code-block {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            text-align: left;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            max-width: 900px;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .comparison-table th {
+            background: rgba(0,0,0,0.2);
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .comparison-table td {
+            font-size: 1.2em;
+        }
+
+        .winner {
+            background: rgba(0,255,0,0.2);
+            color: #90ff90;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">15</span>
+        </div>
+
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>RAG System Benchmarking Study</h1>
+            <h3>Performance &amp; Accuracy Comparison</h3>
+            <p style="font-size: 1.5em; margin-top: 40px;">Local Chroma vs Pinecone vs Chroma Cloud</p>
+            <p style="font-size: 1.2em; margin-top: 20px; opacity: 0.8;">Comprehensive Analysis of Vector Database Performance</p>
+        </div>
+
+        <!-- Slide 2: Project Overview -->
+        <div class="slide">
+            <h2>Project Overview</h2>
+            <ul>
+                <li>Built a complete RAG (Retrieval-Augmented Generation) system</li>
+                <li>Implemented three different vector database solutions</li>
+                <li>Processed 10 insurance policy documents</li>
+                <li>Conducted comprehensive performance and accuracy testing</li>
+                <li>Used sentence-transformers/all-MiniLM-L6-v2 embedding model</li>
+                <li>Evaluated ingestion time, query latency, and retrieval accuracy</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: Initial Challenges -->
+        <div class="slide">
+            <h2>Initial Challenges &amp; Failures</h2>
+            <div class="error-highlight">
+                <h3>Local Chroma Timeout</h3>
+                <p>Initial ingestion appeared to "hang" - process was actually working but took ~7 minutes</p>
+            </div>
+            <div class="error-highlight">
+                <h3>Pinecone API Limit</h3>
+                <p>HTTP 400 Error: "Request size 3MB exceeds the maximum supported size of 2MB"</p>
+            </div>
+            <div class="error-highlight">
+                <h3>Chroma Cloud Quota</h3>
+                <p>ChromaError: "Number of records exceeded quota limit: current usage of 1000 exceeds limit of 300"</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Root Cause Analysis -->
+        <div class="slide">
+            <h2>Root Cause Analysis</h2>
+            <h3>The Scaling Problem</h3>
+            <ul>
+                <li><strong>Local Chroma:</strong> Process was working but needed patience (~7 minutes)</li>
+                <li><strong>Pinecone:</strong> Single batch upload exceeded 2MB API limit</li>
+                <li><strong>Chroma Cloud:</strong> Single upsert exceeded 300 records limit</li>
+                <li><strong>Core Issue:</strong> Convenience methods (from_documents) don't handle large datasets</li>
+                <li><strong>Solution Required:</strong> Implement batching for cloud services</li>
+            </ul>
+        </div>
+
+        <!-- Slide 5: Solution Implementation -->
+        <div class="slide">
+            <h2>Solution Implementation</h2>
+            <div class="success-highlight">
+                <h3>Batching Strategy</h3>
+                <p><strong>Pinecone:</strong> Process documents in batches of 100</p>
+                <p><strong>Chroma Cloud:</strong> Process documents in batches of 200</p>
+                <p><strong>Local Chroma:</strong> No changes needed (no API limits)</p>
+            </div>
+            <div class="code-block">
+# Example batching implementation
+for i in range(0, len(chunked_docs), batch_size):
+    batch = chunked_docs[i:i + batch_size]
+    vector_store.add_documents(batch)
+            </div>
+        </div>
+
+        <!-- Slide 6: Performance Benchmark Results -->
+        <div class="slide">
+            <h2>Performance Benchmark Results</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Database</th>
+                        <th>Ingestion Time</th>
+                        <th>Query Latency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Local Chroma</td>
+                        <td>424.48 seconds</td>
+                        <td>5.50 seconds</td>
+                    </tr>
+                    <tr>
+                        <td>Pinecone</td>
+                        <td>456.74 seconds</td>
+                        <td class="winner">3.43 seconds</td>
+                    </tr>
+                    <tr>
+                        <td>Chroma Cloud</td>
+                        <td>430.52 seconds</td>
+                        <td>3.99 seconds</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 7: Ingestion Analysis -->
+        <div class="slide">
+            <h2>Ingestion Time Analysis</h2>
+            <h3>Key Insights</h3>
+            <ul>
+                <li>All three databases show similar ingestion times (~7-7.5 minutes)</li>
+                <li>Local embedding generation is the primary bottleneck</li>
+                <li>Network upload time is relatively minimal once properly batched</li>
+                <li>CPU-intensive sentence-transformer processing dominates total time</li>
+                <li>Slight variation due to network latency and API processing</li>
+            </ul>
+        </div>
+
+        <!-- Slide 8: Query Latency Analysis -->
+        <div class="slide">
+            <h2>Query Latency Analysis</h2>
+            <div class="results-grid">
+                <div class="result-card">
+                    <h4>🏆 Pinecone (Winner)</h4>
+                    <div class="metric">3.43s</div>
+                    <p>Highly optimized cloud infrastructure</p>
+                </div>
+                <div class="result-card">
+                    <h4>🥈 Chroma Cloud</h4>
+                    <div class="metric">3.99s</div>
+                    <p>Managed cloud service performance</p>
+                </div>
+                <div class="result-card">
+                    <h4>🥉 Local Chroma</h4>
+                    <div class="metric">5.50s</div>
+                    <p>Limited by local disk/CPU resources</p>
+                </div>
+                <div class="result-card">
+                    <h4>Performance Gap</h4>
+                    <div class="metric">37% faster</div>
+                    <p>Cloud services vs local deployment</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Accuracy Benchmark Overview -->
+        <div class="slide">
+            <h2>Accuracy Benchmark Overview</h2>
+            <h3>Testing Methodology</h3>
+            <ul>
+                <li>18 test queries covering various insurance policy scenarios</li>
+                <li>Expected sources defined for each query</li>
+                <li>Measured Precision@K and Recall@K (K=3)</li>
+                <li>Included "no answer" queries to test false positive handling</li>
+                <li>Identical test suite run across all three databases</li>
+            </ul>
+        </div>
+
+        <!-- Slide 10: Accuracy Results -->
+        <div class="slide">
+            <h2>Accuracy Results</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Database</th>
+                        <th>Precision@K</th>
+                        <th>Recall@K</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Local Chroma</td>
+                        <td>0.26</td>
+                        <td>0.72</td>
+                    </tr>
+                    <tr>
+                        <td>Pinecone</td>
+                        <td>0.26</td>
+                        <td>0.72</td>
+                    </tr>
+                    <tr>
+                        <td>Chroma Cloud</td>
+                        <td>0.26</td>
+                        <td>0.72</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="success-highlight">
+                <h3>Perfect Consistency!</h3>
+                <p>All three databases returned identical results, proving system determinism and fair comparison.</p>
+            </div>
+        </div>
+
+        <!-- Slide 11: Why Identical Accuracy? -->
+        <div class="slide">
+            <h2>Why Identical Accuracy Results?</h2>
+            <ul>
+                <li><strong>Same Input Data:</strong> All databases received identical document chunks</li>
+                <li><strong>Same Embedding Model:</strong> all-MiniLM-L6-v2 used consistently</li>
+                <li><strong>Same Vector Representations:</strong> Identical numerical vectors stored</li>
+                <li><strong>Same Mathematical Problem:</strong> Cosine similarity calculations</li>
+                <li><strong>Same Search Algorithm:</strong> Universal vector similarity principles</li>
+                <li><strong>Conclusion:</strong> Services differ in performance, not mathematical accuracy</li>
+            </ul>
+        </div>
+
+        <!-- Slide 12: Accuracy Deep Dive -->
+        <div class="slide">
+            <h2>Accuracy Analysis Deep Dive</h2>
+            <div class="results-grid">
+                <div class="result-card">
+                    <h4>📈 Recall: 0.72</h4>
+                    <div class="metric">Good!</div>
+                    <p>Found correct documents 72% of the time</p>
+                </div>
+                <div class="result-card">
+                    <h4>📉 Precision: 0.26</h4>
+                    <div class="metric">Needs Work</div>
+                    <p>Only 26% of retrieved documents were relevant</p>
+                </div>
+                <div class="result-card">
+                    <h4>🎯 Primary Issue</h4>
+                    <div class="metric">Noise</div>
+                    <p>Retriever returns too many irrelevant documents</p>
+                </div>
+                <div class="result-card">
+                    <h4>🔧 Root Cause</h4>
+                    <div class="metric">Specificity</div>
+                    <p>Topically correct but not specifically accurate</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Example Query Failures -->
+        <div class="slide">
+            <h2>Example Query Analysis</h2>
+            <div class="error-highlight">
+                <h4>Complete Miss</h4>
+                <p><strong>Query:</strong> "What is the compulsory excess for a driver under 21 in the Progressive policy?"</p>
+                <p><strong>Expected:</strong> Progressive Policy PDF</p>
+                <p><strong>Retrieved:</strong> 3 incorrect documents (distractors + State Farm)</p>
+                <p><strong>Issue:</strong> Failed to identify specific policy provider</p>
+            </div>
+            <div style="background: rgba(255,165,0,0.2); padding: 20px; border-radius: 10px; border-left: 5px solid #ffa500; margin: 20px 0;">
+                <h4>Low Precision Success</h4>
+                <p><strong>Query:</strong> "What is the maximum payment for a bail bond under the Allstate policy?"</p>
+                <p><strong>Expected:</strong> Allstate Policy PDF</p>
+                <p><strong>Retrieved:</strong> Allstate + State Farm (correct + noise)</p>
+                <p><strong>Issue:</strong> Found right document but included irrelevant matches</p>
+            </div>
+        </div>
+
+        <!-- Slide 14: Improvement Recommendations -->
+        <div class="slide">
+            <h2>Improvement Recommendations</h2>
+            <h3>To Boost Precision &amp; Overall Accuracy</h3>
+            <ul>
+                <li><strong>Optimize Chunking:</strong> Reduce chunk size from 1000 to 400 characters for more focused chunks</li>
+                <li><strong>Upgrade Embedding Model:</strong> Switch to all-mpnet-base-v2 for better semantic understanding</li>
+                <li><strong>Implement Re-ranking:</strong> Use cross-encoder models for two-stage retrieval</li>
+                <li><strong>Fine-tune Parameters:</strong> Experiment with different overlap ratios and similarity thresholds</li>
+                <li><strong>Add Metadata Filtering:</strong> Use document source as additional filtering criteria</li>
+            </ul>
+        </div>
+
+        <!-- Slide 15: Final Conclusions -->
+        <div class="slide">
+            <h2>Final Conclusions</h2>
+            <div class="results-grid">
+                <div class="result-card">
+                    <h4>🚀 Performance Winner</h4>
+                    <div class="metric">Pinecone</div>
+                    <p>37% faster queries, optimized for production</p>
+                </div>
+                <div class="result-card">
+                    <h4>⚖️ Balanced Choice</h4>
+                    <div class="metric">Chroma Cloud</div>
+                    <p>Good performance with flexibility</p>
+                </div>
+                <div class="result-card">
+                    <h4>💰 Cost-Effective</h4>
+                    <div class="metric">Local Chroma</div>
+                    <p>No recurring costs, good for development</p>
+                </div>
+                <div class="result-card">
+                    <h4>🎯 Next Priority</h4>
+                    <div class="metric">Accuracy</div>
+                    <p>Focus on improving precision from 26%</p>
+                </div>
+            </div>
+            <div class="success-highlight" style="margin-top: 30px;">
+                <h3>System Validation: ✅ Complete Success</h3>
+                <p>Built a robust, scalable RAG system with comprehensive benchmarking methodology</p>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" onclick="previousSlide()" id="prevBtn" disabled="">← Previous</button>
+            <button class="nav-btn" onclick="nextSlide()" id="nextBtn">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            currentSlide = n;
+            if (currentSlide >= totalSlides) currentSlide = 0;
+            if (currentSlide < 0) currentSlide = totalSlides - 1;
+            
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                nextSlide();
+            } else if (event.key === 'ArrowLeft') {
+                previousSlide();
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+
+</body></html>
